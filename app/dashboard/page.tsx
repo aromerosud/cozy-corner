@@ -1,7 +1,14 @@
-import React from "react";
-import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
-import type { DashboardOverviewData } from "@/types/dashboard";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
+import { auth } from "@/auth";
+import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
+import { getAssignments } from "@/features/assignments/services/assignment-service";
+
+import type {
+    DashboardOverviewData,
+    AssignmentItem,
+} from "@/types/dashboard";
 const sampleDashboardData: DashboardOverviewData = {
     studentName: "Jelina",
     programSummary: "WDD430 • Web Full-Stack Development",
@@ -16,15 +23,7 @@ const sampleDashboardData: DashboardOverviewData = {
             isNext: true,
         },
     ],
-    assignments: [
-        {
-            id: "assign-1",
-            title: "Week 04 Team Project & Feature PR",
-            courseCode: "WDD430",
-            dueDateLabel: "Nov 28, 2026",
-            status: "pending",
-        },
-    ],
+    assignments: [],
     notes: [
         {
             id: "note-1",
@@ -59,7 +58,75 @@ const sampleDashboardData: DashboardOverviewData = {
     ],
 };
 
+
 export default function DashboardPage() {
-    return <DashboardOverview data={sampleDashboardData} />;
+    return (
+        <Suspense fallback={<DashboardLoading />}>
+            <DashboardContent />
+        </Suspense>
+    );
+}
+
+async function DashboardContent() {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+        redirect("/login");
+    }
+
+    const assignmentRecords = await getAssignments(
+        session.user.id
+    );
+
+    const assignments: AssignmentItem[] =
+        assignmentRecords.map((assignment) => ({
+            id: assignment.id,
+            title: assignment.title,
+            courseCode:
+                assignment.className ?? "No class assigned",
+            dueDate:
+                assignment.dueDate?.toISOString() ?? null,
+            status: assignment.completed
+                ? "completed"
+                : "pending",
+        }));
+
+    const dashboardData: DashboardOverviewData = {
+        ...sampleDashboardData,
+        studentName: session.user.name ?? "Student",
+        assignments,
+    };
+
+    return <DashboardOverview data={dashboardData} />;
+}
+
+function DashboardLoading() {
+    return (
+        <main
+            role="status"
+            className="min-h-screen bg-background"
+        >
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+                <section className="rounded-2xl border border-border bg-surface-warm p-6">
+                    <h1 className="font-serif text-2xl font-bold">
+                        Cozy Corner Dashboard
+                    </h1>
+
+                    <p className="mt-2 text-sm text-muted">
+                        Loading your dashboard...
+                    </p>
+                </section>
+
+                <div
+                    aria-hidden="true"
+                    className="grid grid-cols-1 gap-6 motion-safe:animate-pulse lg:grid-cols-12"
+                >
+                    <div className="h-80 rounded-2xl border border-border bg-surface lg:col-span-8" />
+
+                    <div className="h-80 rounded-2xl border border-border bg-surface lg:col-span-4" />
+                </div>
+            </div>
+        </main>
+    );
 }
 
