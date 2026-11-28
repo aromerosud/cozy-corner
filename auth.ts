@@ -10,12 +10,6 @@ import { verifyPassword } from "@/src/lib/password";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   basePath: "/api/v1/auth",
-  session: {
-    strategy: "jwt",
-  },
-  pages: {
-    signIn: "/login",
-  },
   providers: [
     Credentials({
       credentials: {

@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
-import { config } from "dotenv";
+import { loadEnvConfig } from "@next/env";
 
-config({ path: ".env.development.local" });
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   schema: "./src/db/schema/*",
