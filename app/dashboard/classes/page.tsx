@@ -3,10 +3,9 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-
+import type { Metadata } from "next";
 import { getDb } from "@/src/db";
 import { classes } from "@/src/db/schema";
-
 import WeeklySchedule from "@/features/classes/components/WeeklySchedule";
 import ClassForm from "@/features/classes/components/ClassForm";
 
@@ -40,6 +39,11 @@ async function ClassesContent() {
     </>
   );
 }
+
+export const metadata: Metadata = {
+  title: "My Classes",
+  description: "Manage your classes, schedules, and academic commitments.",
+};
 
 export default function ClassesPage() {
   return (

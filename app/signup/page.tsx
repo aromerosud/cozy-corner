@@ -1,6 +1,11 @@
 import Link from "next/link";
-
+import type { Metadata } from "next";
 import SignupForm from "@/components/auth/signup-form";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description: "Create your Cozy Corner account and organize your academic life.",
+};
 
 export default function SignupPage() {
   return (

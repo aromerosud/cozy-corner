@@ -13,7 +13,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Cozy Corner",
+  title: {
+    default: "Cozy Corner",
+    template: "%s | Cozy Corner",
+  },
   description: "Your cozy and customizable student workspace.",
 };
 
