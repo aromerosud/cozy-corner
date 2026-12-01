@@ -15,7 +15,7 @@ export interface AssignmentItem {
     id: string;
     title: string;
     courseCode: string;
-    dueDateLabel: string;
+    dueDate: string | null;
     status: AssignmentStatus;
 }
 

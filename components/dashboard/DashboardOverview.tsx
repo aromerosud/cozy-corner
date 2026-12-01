@@ -1,19 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { DashboardOverviewData } from "@/types/dashboard";
 import { EmptyState } from "@/components/ui/EmptyState";
+import {
+    formatAssignmentDueDate,
+} from "@/features/assignments/utils/assignment-dates";
+
 
 interface DashboardOverviewProps {
     data: DashboardOverviewData;
     onStartStudySession?: () => void;
 }
 
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function DashboardOverview({
     data,
     onStartStudySession,
 }: DashboardOverviewProps) {
+    const isMounted = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+);
     const [sessionStatus, setSessionStatus] = useState<string | null>(null);
     const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
@@ -55,7 +68,9 @@ export function DashboardOverview({
                             <h1 className="mt-1 font-serif text-2xl font-bold text-[#2C2420] sm:text-3xl">
                                 Welcome back, {data.studentName}
                             </h1>
-                            <p className="mt-1 text-sm text-[#6B5E55]">{data.programSummary}</p>
+                <p className="mt-1 text-sm text-[#6B5E55]">
+                  {data.programSummary}
+                </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
@@ -152,7 +167,8 @@ export function DashboardOverview({
                                     {data.schedule.map((slot) => (
                                         <li
                                             key={slot.id}
-                                            className={`flex flex-col justify-between gap-2 rounded-xl border p-4 sm:flex-row sm:items-center ${slot.isNext
+                        className={`flex flex-col justify-between gap-2 rounded-xl border p-4 sm:flex-row sm:items-center ${
+                          slot.isNext
                                                     ? "border-[#A36B49]/50 bg-[#F7F4EC]"
                                                     : "border-[#E8E2D5] bg-white"
                                                 }`}
@@ -184,7 +200,7 @@ export function DashboardOverview({
                             )}
                         </section>
 
-                        {/* Upcoming Assignments */}
+              {/* Assignments */}
                         <section
                             aria-labelledby="assignments-heading"
                             className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm sm:p-6"
@@ -194,10 +210,10 @@ export function DashboardOverview({
                                     id="assignments-heading"
                                     className="font-serif text-xl font-semibold text-[#2C2420]"
                                 >
-                                    Upcoming Assignments
+                    Assignments
                                 </h2>
                                 <Link
-                                    href="/academic"
+                    href="/dashboard/assignments"
                                     className="text-sm font-medium text-[#A36B49] hover:underline"
                                 >
                                     View all
@@ -206,10 +222,10 @@ export function DashboardOverview({
 
                             {data.assignments.length === 0 ? (
                                 <EmptyState
-                                    title="No upcoming assignments"
+                    title="No assignments"
                                     description="You are all caught up—or add your next assignment to track due dates and status."
                                     actionLabel="Add Assignment"
-                                    actionHref="/academic"
+                    actionHref="/dashboard/assignments"
                                 />
                             ) : (
                                 <div className="overflow-x-auto rounded-xl border border-[#E8E2D5]">
@@ -232,11 +248,20 @@ export function DashboardOverview({
                                                         {item.courseCode}
                                                     </td>
                                                     <td className="px-4 py-3 text-[#6B5E55]">
-                                                        {item.dueDateLabel}
+                              {item.dueDate ? (
+                                <time dateTime={item.dueDate}>
+                                  {isMounted
+                                    ? formatAssignmentDueDate(item.dueDate)
+                                    : "Loading deadline..."}
+                                </time>
+                              ) : (
+                                "No due date"
+                              )}
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <span
-                                                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${item.status === "completed"
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                  item.status === "completed"
                                                                     ? "bg-[#7B8B6F]/15 text-[#2C2420]"
                                                                     : "bg-[#A36B49]/15 text-[#8F5B3A]"
                                                                 }`}
