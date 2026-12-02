@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Cozy Corner color palette */
+  /* Default: Warm Cream & Terracotta */
   --background: #fdfbf7;
   --foreground: #2c2420;
 
@@ -14,6 +14,102 @@
   --brand: #a36b49;
   --brand-hover: #8f5b3a;
 
+  --sage: #7b8b6f;
+}
+
+[data-theme="default"] {
+  --background: #fdfbf7;
+  --foreground: #2c2420;
+  --surface: #ffffff;
+  --surface-warm: #f7f4ec;
+  --border: #e8e2d5;
+  --text-secondary: #6b5e55;
+  --brand: #a36b49;
+  --brand-hover: #8f5b3a;
+  --sage: #7b8b6f;
+}
+
+[data-theme="sage"] {
+  --background: #f8faf7;
+  --foreground: #212a22;
+  --surface: #ffffff;
+  --surface-warm: #eef3ec;
+  --border: #d8e2d5;
+  --text-secondary: #536255;
+  --brand: #5f7a5b;
+  --brand-hover: #4e654b;
+  --sage: #7b8b6f;
+}
+
+[data-theme="matcha"] {
+  --background: #f4f7ee;
+  --foreground: #232b1c;
+  --surface: #ffffff;
+  --surface-warm: #e7eedb;
+  --border: #cedac0;
+  --text-secondary: #526146;
+  --brand: #6d8c3b;
+  --brand-hover: #58722e;
+  --sage: #7b8b6f;
+}
+
+[data-theme="espresso"] {
+  --background: #fbf8f5;
+  --foreground: #291e19;
+  --surface: #ffffff;
+  --surface-warm: #f4ece6;
+  --border: #e5d6cb;
+  --text-secondary: #695349;
+  --brand: #8c4f35;
+  --brand-hover: #733f29;
+  --sage: #7b8b6f;
+}
+
+[data-theme="rose"] {
+  --background: #fdf8f9;
+  --foreground: #2e2024;
+  --surface: #ffffff;
+  --surface-warm: #f9ecef;
+  --border: #edd7dc;
+  --text-secondary: #6b5259;
+  --brand: #b56576;
+  --brand-hover: #995060;
+  --sage: #7b8b6f;
+}
+
+[data-theme="ocean"] {
+  --background: #f6f9fc;
+  --foreground: #1d2935;
+  --surface: #ffffff;
+  --surface-warm: #eaf1f8;
+  --border: #d0dfee;
+  --text-secondary: #4e6275;
+  --brand: #3b6e9c;
+  --brand-hover: #2e587e;
+  --sage: #7b8b6f;
+}
+
+[data-theme="wisteria"] {
+  --background: #f9f7fc;
+  --foreground: #272133;
+  --surface: #ffffff;
+  --surface-warm: #f1ecf9;
+  --border: #ddd4ee;
+  --text-secondary: #5d5370;
+  --brand: #7b5ea7;
+  --brand-hover: #644a8c;
+  --sage: #7b8b6f;
+}
+
+[data-theme="honey"] {
+  --background: #fdfaf2;
+  --foreground: #2c2416;
+  --surface: #ffffff;
+  --surface-warm: #f8f0dc;
+  --border: #eadab8;
+  --text-secondary: #6b5b3e;
+  --brand: #b87a28;
+  --brand-hover: #99641e;
   --sage: #7b8b6f;
 }
 

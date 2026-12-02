@@ -1,14 +1,17 @@
+// app/dashboard/page.tsx
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { getAssignments } from "@/features/assignments/services/assignment-service";
+import { getOrCreatePreferences } from "@/src/lib/preferences";
 
 import type {
     DashboardOverviewData,
     AssignmentItem,
 } from "@/types/dashboard";
+
 const sampleDashboardData: DashboardOverviewData = {
     studentName: "Jelina",
     programSummary: "WDD430 • Web Full-Stack Development",
@@ -58,7 +61,6 @@ const sampleDashboardData: DashboardOverviewData = {
     ],
 };
 
-
 export default function DashboardPage() {
     return (
         <Suspense fallback={<DashboardLoading />}>
@@ -74,9 +76,10 @@ async function DashboardContent() {
         redirect("/login");
     }
 
-    const assignmentRecords = await getAssignments(
-        session.user.id
-    );
+    const [assignmentRecords, preferences] = await Promise.all([
+        getAssignments(session.user.id),
+        getOrCreatePreferences(session.user.id),
+    ]);
 
     const assignments: AssignmentItem[] =
         assignmentRecords.map((assignment) => ({
@@ -97,7 +100,12 @@ async function DashboardContent() {
         assignments,
     };
 
-    return <DashboardOverview data={dashboardData} />;
+    return (
+        <DashboardOverview
+            data={dashboardData}
+            initialPreferences={preferences}
+        />
+    );
 }
 
 function DashboardLoading() {
@@ -129,4 +137,3 @@ function DashboardLoading() {
         </main>
     );
 }
-
