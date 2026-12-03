@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { getAssignments } from "@/features/assignments/services/assignment-service";
-
+import { getNotes } from "@/features/notes/services/note-service";
 import type {
     DashboardOverviewData,
     AssignmentItem,
+    NoteSummaryItem,
 } from "@/types/dashboard";
 const sampleDashboardData: DashboardOverviewData = {
     studentName: "Jelina",
@@ -24,22 +25,7 @@ const sampleDashboardData: DashboardOverviewData = {
         },
     ],
     assignments: [],
-    notes: [
-        {
-            id: "note-1",
-            title: "App Router & Server Components",
-            excerpt: "Keep data fetching clean and use client state only for interactive UI.",
-            category: "lecture",
-            updatedAtLabel: "Today",
-        },
-        {
-            id: "note-2",
-            title: "Tailwind Palette & Spacing Checklist",
-            excerpt: "Warm cream canvas (#FDFBF7), terracotta accents (#A36B49), sage status (#7B8B6F).",
-            category: "study",
-            updatedAtLabel: "Yesterday",
-        },
-    ],
+    notes: [],
     wellnessPrompts: [
         {
             id: "well-1",
@@ -74,9 +60,10 @@ async function DashboardContent() {
         redirect("/login");
     }
 
-    const assignmentRecords = await getAssignments(
-        session.user.id
-    );
+    const [assignmentRecords, noteRecords] = await Promise.all([
+    getAssignments(session.user.id),
+    getNotes(session.user.id),
+]);
 
     const assignments: AssignmentItem[] =
         assignmentRecords.map((assignment) => ({
@@ -91,10 +78,24 @@ async function DashboardContent() {
                 : "pending",
         }));
 
+
+    const notes: NoteSummaryItem[] = noteRecords.map((note) => ({
+    id: note.id,
+    title: note.title,
+    excerpt:
+        note.content.length > 150
+            ? `${note.content.slice(0, 150)}...`
+            : note.content,
+    category: note.kind,
+    className: note.className,
+    updatedAt: note.updatedAt.toISOString(),
+}));
+
     const dashboardData: DashboardOverviewData = {
         ...sampleDashboardData,
         studentName: session.user.name ?? "Student",
         assignments,
+        notes,
     };
 
     return <DashboardOverview data={dashboardData} />;

@@ -38,7 +38,7 @@ export default function DashboardHeader() {
           </Link>
 
           <Link
-            href="/notes"
+            href="/dashboard/notes"
             className="text-sm font-medium text-[#6B5E55] hover:text-[#A36B49]"
           >
             Notes

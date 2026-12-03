@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type ClassScheduleItem = {
   id: string;
   name: string;
@@ -22,9 +24,7 @@ const weekdays = [
   "Sunday",
 ];
 
-function getConflictingClassIds(
-  dayClasses: ClassScheduleItem[]
-): Set<string> {
+function getConflictingClassIds(dayClasses: ClassScheduleItem[]): Set<string> {
   const conflictingIds = new Set<string>();
 
   for (let i = 0; i < dayClasses.length; i++) {
@@ -84,6 +84,12 @@ export default function WeeklySchedule({ classes }: WeeklyScheduleProps) {
                         {classItem.location}
                       </p>
                     )}
+                    <Link
+                      href={`/dashboard/notes?classId=${classItem.id}`}
+                      className="mt-3 inline-block text-sm font-medium text-brand hover:underline"
+                    >
+                      View Notes
+                    </Link>
                   </div>
                 ))}
               </div>
