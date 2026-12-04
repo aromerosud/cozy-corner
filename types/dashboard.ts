@@ -1,6 +1,9 @@
+import type { NoteKind } from "@/features/notes/types/note";
+
 export type AssignmentStatus = "pending" | "completed";
 
-export type NoteCategory = "lecture" | "study";
+
+export type NoteCategory = NoteKind;
 
 export interface ScheduleSlot {
     id: string;
@@ -24,7 +27,8 @@ export interface NoteSummaryItem {
     title: string;
     excerpt: string;
     category: NoteCategory;
-    updatedAtLabel: string;
+    className: string | null;
+    updatedAt: string;
 }
 
 export interface WellnessPromptItem {
