@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { logout } from "@/src/lib/actions/auth";
 import { resetCozyThemeShell } from "@/components/dashboard/DashboardThemeSync";
 
 export default function DashboardHeader() {
-  const router = useRouter();
-
   const handleLogout = async () => {
     resetCozyThemeShell();
-    router.refresh();
     await logout();
   };
 

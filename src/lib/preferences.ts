@@ -129,8 +129,9 @@ export async function getOrCreatePreferences(
 export async function updatePreferences(
     userId: string,
     input: UpdatePreferencesInput,
+    existing?: DashboardPreferencesDTO,
 ): Promise<DashboardPreferencesDTO> {
-    const current = await getOrCreatePreferences(userId);
+    const current = existing ?? (await getOrCreatePreferences(userId));
     const db = getDb();
 
     const nextVisibleWidgets: VisibleWidgetsMap = input.visibleWidgets

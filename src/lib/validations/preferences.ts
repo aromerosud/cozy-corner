@@ -1,5 +1,9 @@
 // src/lib/validations/preferences.ts
 import { z } from "zod";
+import {
+    MAX_BREAK_MINUTES,
+    MIN_BREAK_MINUTES,
+} from "@/features/wellness/services/break-timer-reducer";
 
 export const PREFERENCE_THEMES = [
     "default",
@@ -50,7 +54,7 @@ const visibleWidgetsSchema = z
     .strict();
 
 const hydrationIntervalSchema = z.union([
-    z.coerce
+    z
         .number()
         .int("Hydration interval must be a whole number of minutes.")
         .min(5, "Hydration interval must be at least 5 minutes.")
@@ -58,11 +62,17 @@ const hydrationIntervalSchema = z.union([
     z.null(),
 ]);
 
-const breakDurationSchema = z.coerce
+const breakDurationSchema = z
     .number()
     .int("Break timer duration must be a whole number of minutes.")
-    .min(1, "Break timer duration must be at least 1 minute.")
-    .max(120, "Break timer duration cannot exceed 120 minutes.");
+    .min(
+        MIN_BREAK_MINUTES,
+        `Break timer duration must be at least ${MIN_BREAK_MINUTES} minute.`,
+    )
+    .max(
+        MAX_BREAK_MINUTES,
+        `Break timer duration cannot exceed ${MAX_BREAK_MINUTES} minutes.`,
+    );
 
 const timeZoneSchema = z
     .string()

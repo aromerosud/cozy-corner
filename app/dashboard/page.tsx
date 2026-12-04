@@ -102,6 +102,7 @@ async function DashboardContent() {
 
     return (
         <DashboardOverview
+            key={session.user.id}
             data={dashboardData}
             initialPreferences={preferences}
         />

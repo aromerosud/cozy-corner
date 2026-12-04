@@ -1,12 +1,16 @@
 ﻿"use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { DashboardOverviewData } from "@/types/dashboard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatAssignmentDueDate } from "@/features/assignments/utils/assignment-dates";
 import BreakTimer from "@/features/wellness/components/BreakTimer";
+import {
+    MAX_BREAK_MINUTES,
+    MIN_BREAK_MINUTES,
+} from "@/features/wellness/services/break-timer-reducer";
 import { dispatchCozyThemeChange } from "@/components/dashboard/DashboardThemeSync";
 import {
     DEFAULT_PREFERENCES,
@@ -99,9 +103,18 @@ export function DashboardOverview({
     const [sessionStatus, setSessionStatus] = useState<string | null>(null);
     const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
+    const savedThemeRef = useRef<PreferenceTheme>(savedPrefs.theme);
+
     useEffect(() => {
+        savedThemeRef.current = savedPrefs.theme;
         dispatchCozyThemeChange(savedPrefs.theme);
     }, [savedPrefs.theme]);
+
+    useEffect(() => {
+        return () => {
+            dispatchCozyThemeChange(savedThemeRef.current);
+        };
+    }, []);
 
     const syncDraftFromSaved = (prefs: DashboardPreferencesDTO) => {
         setDraftTheme(prefs.theme);
@@ -160,11 +173,11 @@ export function DashboardOverview({
 
         if (
             !Number.isInteger(parsedBreak) ||
-            parsedBreak < 1 ||
-            parsedBreak > 120
+            parsedBreak < MIN_BREAK_MINUTES ||
+            parsedBreak > MAX_BREAK_MINUTES
         ) {
             setPrefError(
-                "Break timer duration must be a whole number between 1 and 120 minutes. Your previous settings were kept.",
+                `Break timer duration must be a whole number between ${MIN_BREAK_MINUTES} and ${MAX_BREAK_MINUTES} minutes. Your previous settings were kept.`,
             );
             return;
         }
@@ -251,7 +264,7 @@ export function DashboardOverview({
     const showAssignments = savedPrefs.visibleWidgets.assignments;
     const showNotes = savedPrefs.visibleWidgets.notes;
     const showWellness = savedPrefs.visibleWidgets.wellness;
-    const hasLeftColumn = showSchedule || showAssignments;
+    const hasLeftColumn = showSchedule || showAssignments || showWellness;
 
     return (
         <div className="min-h-screen bg-background text-foreground transition-colors">
@@ -305,6 +318,7 @@ export function DashboardOverview({
                     {isCustomizing && (
                         <form
                             id="dashboard-customization-panel"
+                            noValidate
                             onSubmit={handleSavePreferences}
                             className="mt-5 space-y-5 rounded-2xl border border-border bg-surface p-5 shadow-sm"
                         >
@@ -371,14 +385,14 @@ export function DashboardOverview({
                                         htmlFor="pref-break-duration"
                                         className="block text-sm font-medium text-foreground"
                                     >
-                                        Break Timer Duration (minutes, 1–120)
+                                        Break Timer Duration (minutes, {MIN_BREAK_MINUTES}–{MAX_BREAK_MINUTES})
                                     </label>
                                     <input
                                         id="pref-break-duration"
                                         name="breakDuration"
                                         type="number"
-                                        min={1}
-                                        max={120}
+                                        min={MIN_BREAK_MINUTES}
+                                        max={MAX_BREAK_MINUTES}
                                         value={draftBreakDuration}
                                         onChange={(e) => setDraftBreakDuration(e.target.value)}
                                         className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-brand"
@@ -454,14 +468,14 @@ export function DashboardOverview({
                                         setPrefError(null);
                                         setPrefStatus(null);
                                     }}
-                                    className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-warm"
+                                    className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                 >
                                     Reset to Saved
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSavingPrefs}
-                                    className="rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
+                                    className="rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                 >
                                     {isSavingPrefs ? "Saving..." : "Save Preferences"}
                                 </button>
@@ -499,7 +513,7 @@ export function DashboardOverview({
                                         type="button"
                                         onClick={() => handleDismissPrompt(prompt.id)}
                                         aria-label={`Dismiss ${prompt.label}`}
-                                        className="ml-1 rounded px-1.5 py-0.5 text-muted hover:bg-surface-warm hover:text-foreground"
+                                        className="ml-1 rounded px-1.5 py-0.5 text-muted hover:bg-surface-warm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     >
                                         ×
                                     </button>
