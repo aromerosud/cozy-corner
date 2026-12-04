@@ -1,7 +1,19 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { logout } from "@/src/lib/actions/auth";
+import { resetCozyThemeShell } from "@/components/dashboard/DashboardThemeSync";
 
 export default function DashboardHeader() {
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    resetCozyThemeShell();
+    router.refresh();
+    await logout();
+  };
+
   return (
     <header className="border-b border-border bg-surface-warm transition-colors">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
@@ -44,7 +56,7 @@ export default function DashboardHeader() {
             Notes
           </Link>
 
-          <form action={logout}>
+          <form action={handleLogout}>
             <button
               type="submit"
               className="rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"

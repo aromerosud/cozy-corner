@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import type { PreferenceTheme } from "@/src/lib/validations/preferences";
+import {
+    DEFAULT_PREFERENCES,
+    type PreferenceTheme,
+} from "@/src/lib/validations/preferences";
 
 export const COZY_THEME_EVENT = "cozy-theme-change";
 
@@ -14,6 +17,10 @@ export function applyCozyThemeToShell(theme: PreferenceTheme) {
     if (shell) {
         shell.setAttribute("data-theme", theme);
     }
+}
+
+export function resetCozyThemeShell() {
+    applyCozyThemeToShell(DEFAULT_PREFERENCES.theme);
 }
 
 export function dispatchCozyThemeChange(theme: PreferenceTheme) {

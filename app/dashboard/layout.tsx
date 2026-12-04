@@ -8,11 +8,12 @@ import { DEFAULT_PREFERENCES } from "@/src/lib/validations/preferences";
 
 async function DashboardThemeLoader() {
   const session = await auth();
-  const theme = session?.user?.id
-    ? (await getOrCreatePreferences(session.user.id)).theme
+  const userId = session?.user?.id;
+  const theme = userId
+    ? (await getOrCreatePreferences(userId)).theme
     : DEFAULT_PREFERENCES.theme;
 
-  return <DashboardThemeSync initialTheme={theme} />;
+  return <DashboardThemeSync key={userId ?? "guest"} initialTheme={theme} />;
 }
 
 export default function DashboardLayout({
