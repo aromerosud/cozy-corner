@@ -2,49 +2,53 @@
 
 ## WDD430 – Web Full-Stack Development
 
+**Live Production App:** [https://cozy-corner-ruby.vercel.app](https://cozy-corner-ruby.vercel.app)  
+**GitHub Repository:** [https://github.com/aromerosud/cozy-corner](https://github.com/aromerosud/cozy-corner)
+
 ### Project Overview
 
-Cozy Corner is a customizable student dashboard designed to help students organize their academic activities and develop productive study habits.
+Cozy Corner is a customizable student dashboard designed to help students organize their academic activities and build supportive study habits in one calm workspace.
 
-The application aims to provide a personalized workspace where students can manage their classes, track assignments, organize notes, and monitor their study routines in a comfortable and engaging environment.
+Students can sign up for a private account, manage their recurring class schedules (with overlap warnings), track academic assignments and due dates, organize both class-linked notes and independent quick notes, and use an optional break timer on the wellness page.
 
 ### Team Members
 
 - Jelina Alexandrine Concha
 - Nelson Georges
-- Nephi Ulimuke-Ebegim
-- Arturo Romero
+- Nephi Ulimuke-Ebegim Asha
+- Arturo Romero Rodriguez
 
-### Planned Features
+### Implemented Features
 
-The planned features for Cozy Corner include:
-
-- **Class Schedule:** Organize and view class schedules.
-- **Assignment Tracking:** Manage academic assignments and deadlines.
-- **Notes:** Create and organize class notes and quick notes.
-- **Study Streaks:** Track study consistency and progress.
-- **Study Tools:** Use hydration reminders and break timers.
-- **Personalization:** Customize the dashboard with themes and profile settings.
+- **User Authentication (Auth.js v5):** Sign-up (`/signup`), sign-in (`/login`), protected `/dashboard/*` routes via Next.js `proxy.ts`, hashed passwords, and sign-out.
+- **Dashboard Overview (`/dashboard`):** Personalized welcome banner, live assignments summary, live notes summary and counts, empty states, and quick navigation.
+- **Class Schedule Management (`/dashboard/classes`):** Full CRUD for recurring classes with meeting days, start/end times, location, color, weekly schedule view, and overlap conflict indicators.
+- **Assignment Tracking (`/dashboard/assignments`):** Full CRUD for assignments with optional class links, due dates (plus support for undated tasks), completion toggles, and filtering.
+- **Dual Notes System (`/dashboard/notes`):** Full CRUD for class-linked notes and independent quick notes with type/class filtering and inline delete confirmation.
+- **Wellness Tools (`/dashboard/wellness`):** Optional, non-punitive Break Timer with preset and custom break lengths, pause/resume/complete/cancel controls, and accessible live status updates.
 
 ### Technology Stack
 
-- **Framework:** Next.js (App Router)
-- **UI Library:** React
-- **Programming Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Database:** PostgreSQL (Neon)
-- **ORM:** Drizzle ORM
+- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components)
+- **UI Library:** React 19
+- **Language:** TypeScript (strict mode)
+- **Styling:** Tailwind CSS v4
+- **Authentication:** Auth.js v5 (`next-auth@beta`, Credentials provider, JWT sessions)
+- **Database & ORM:** PostgreSQL (Neon) with Drizzle ORM & Drizzle Kit
+- **Validation:** Zod
 - **Code Quality:** ESLint and Prettier
+- **Hosting:** Vercel
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have Node.js and npm installed.
+- Node.js 20+ and npm
+- A PostgreSQL database (such as [Neon](https://neon.tech))
 
-### Installation
+### Local Installation & Setup
 
-Clone the repository and install the project dependencies:
+1. Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/aromerosud/cozy-corner.git
@@ -52,48 +56,81 @@ cd cozy-corner
 npm install
 ```
 
-### Run the Development Server
+2. Create a `.env.local` file in the project root (never commit secrets):
 
-Start the local development server:
+```env
+DATABASE_URL="postgresql://<user>:<password>@<host>/<dbname>?sslmode=require"
+AUTH_SECRET="<generate-with-npx-auth-secret>"
+```
+
+3. Apply database migrations:
+
+```bash
+npm run db:migrate
+```
+
+4. Start the local development server:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the application.
+Open [http://localhost:3000](http://localhost:3000) in your browser. Unauthenticated visitors are redirected to `/login`, where you can sign in or navigate to `/signup` to create a new student workspace.
 
-The application automatically updates as you make changes to the source files.
+## Deployment (Vercel)
 
-## Project Resources
+Cozy Corner is deployed on [Vercel](https://vercel.com) directly from the `main` branch:
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [React Documentation](https://react.dev/)
-- [TypeScript Documentation](https://www.typescriptlang.org/docs/)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+1. Import the GitHub repository (`aromerosud/cozy-corner`) into Vercel.
+2. Configure the required environment variables under **Project Settings → Environment Variables** for both **Production** and **Preview**:
+   - `DATABASE_URL` — Neon PostgreSQL connection string
+   - `AUTH_SECRET` — Auth.js v5 signing secret
+3. Push or merge pull requests into `main` to trigger automatic production builds and deployments (`npm run build`). Preview deployments are generated automatically for every pull request.
 
 ## Database and Migrations
 
-Cozy Corner uses PostgreSQL (Neon) as its database and Drizzle ORM to manage database schemas and migrations.
+Cozy Corner uses PostgreSQL (Neon) and Drizzle ORM:
 
-### Database Structure
-
-- `src/db/schema/`: Contains the Drizzle schemas for the application entities.
-- `src/db/index.ts`: Centralized database connection.
-- `drizzle/`: Contains generated SQL migration files.
+- `src/db/schema/`: Drizzle schemas (`users`, `classes`, `assignments`, `notes`, `dashboard_preferences`).
+- `src/db/index.ts`: Centralized database connection (`getDb()`).
+- `drizzle/`: Generated SQL migration files.
 - `drizzle.config.ts`: Drizzle Kit configuration.
 
-### Available Database Commands
+| Command | Description |
+| --- | --- |
+| `npm run db:generate` | Generates SQL migrations from Drizzle schemas. |
+| `npm run db:migrate` | Applies pending migrations to PostgreSQL. |
+| `npm run db:studio` | Opens Drizzle Studio to inspect database records. |
+| `npm run lint` | Runs ESLint across the codebase. |
+| `npm run format` | Formats files with Prettier. |
+| `npm run build` | Builds the production Next.js bundle and runs TypeScript checks. |
 
-| Command               | Description                                         |
-| --------------------- | --------------------------------------------------- |
-| `npm run db:generate` | Generates SQL migrations from the database schemas. |
-| `npm run db:migrate`  | Applies pending migrations to the database.         |
-| `npm run db:studio`   | Opens Drizzle Studio to inspect the database.       |
+## API Route Documentation
 
-### Environment Configuration
+All student data endpoints under `/api/v1/` verify the authenticated session (`auth()`) and enforce record ownership (`userId`) on the server.
 
-A `DATABASE_URL` environment variable is required to connect to the Neon PostgreSQL database.
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/health` | Public | Health check endpoint returning `{ status: "ok" }`. |
+| `POST` | `/api/v1/auth/signup` | Public | Registers a new student account (`displayName`, `email`, `password`), hashes the password, and rejects duplicate emails (`409`). |
+| `GET`, `POST` | `/api/v1/auth/[...nextauth]` | Public | Auth.js v5 session, CSRF, credentials sign-in, and sign-out handlers. |
+| `GET`, `POST` | `/api/v1/classes` | Required | Lists the signed-in student's classes or creates a validated class schedule entry (`201`). |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/classes/[classId]` | Required | Reads, updates, or deletes an owned class. Returns `409 Conflict` when linked records exist. |
+| `GET`, `POST` | `/api/v1/assignments` | Required | Lists the signed-in student's assignments or creates a new assignment with optional `classId` and `dueDate` (`201`). |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/assignments/[assignmentId]` | Required | Reads, updates (including completion status), or deletes an owned assignment. |
+| `GET`, `POST` | `/api/v1/notes` | Required | Lists owned notes (supports `?kind=class\|quick` and `?classId=<uuid>`) or creates a class note / quick note (`201`). |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/notes/[noteId]` | Required | Reads, updates, or deletes an owned note while enforcing class/quick note integrity rules. |
 
-Each developer must configure this variable in their local environment. Never commit database credentials or secrets to the repository.
+## Known Issues & Opportunities for Improvement
 
-For database changes, update the Drizzle schemas and generate migrations before applying them to the database.
+- **In-Progress Pull Requests:** Dashboard theme & widget preferences customization (PR #32 / Issue #11) and the dedicated Calendar page with Day/Week/Month/Year views (PR #37 / Issue #35) are currently open for final review and merge.
+- **Navigation & Dashboard Integration (Issue #29, #30):** Some header links (`/academic`, `/calendar`) and the Today's Schedule widget on `/dashboard` still need final wiring to the live classes data and routes once open PRs merge.
+- **Linked-Notes Deletion Confirmation (Issue #7, #36):** Deleting a class that has linked class notes currently returns a safe `409 Conflict` guard; an explicit confirmation modal explaining the impact on linked notes is planned next.
+- **Optional Wellness Expansion (Issue #8, #9):** Database-backed study session streak tracking and configurable hydration reminder check-ins are scoped for Phase 2.
+- **Metadata & Build Polish:** `app/dashboard/notes/page.tsx` needs a page-specific `metadata` export to match the rest of the dashboard, and `partialPrefetching` can be set explicitly alongside `cacheComponents` in `next.config.ts` to clear the Next.js 16 build notice.
+
+## Project Documentation
+
+- [Feature Specification](spec.md)
+- [Application Architecture](docs/architecture.md)
+- [Data Model](docs/data-model.md)
