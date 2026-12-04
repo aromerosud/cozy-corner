@@ -1,7 +1,7 @@
 // app/dashboard/page.tsx
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-
+import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { getAssignments } from "@/features/assignments/services/assignment-service";
@@ -45,6 +45,12 @@ const sampleDashboardData: DashboardOverviewData = {
             enabled: true,
         },
     ],
+};
+
+export const metadata: Metadata = {
+    title: "Dashboard",
+    description:
+        "View your classes, assignments, and academic progress in Cozy Corner.",
 };
 
 export default function DashboardPage() {
