@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -20,6 +20,10 @@ interface DashboardOverviewProps {
     data: DashboardOverviewData;
     initialPreferences?: DashboardPreferencesDTO;
     onStartStudySession?: () => void;
+
+interface DashboardOverviewProps {
+  data: DashboardOverviewData;
+  onStartStudySession?: () => void;
 }
 
 const subscribe = () => () => { };
@@ -239,17 +243,28 @@ export function DashboardOverview({
     const studyNotesCount = data.notes.filter(
         (note) => note.category === "study",
     ).length;
+  data,
+  onStartStudySession,
+}: DashboardOverviewProps) {
+  const isMounted = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+  const [sessionStatus, setSessionStatus] = useState<string | null>(null);
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
-    const handleStartSession = () => {
-        if (onStartStudySession) {
-            onStartStudySession();
-        }
-        setSessionStatus("Focus session started — stay cozy and steady!");
-    };
+  const activeWellness = data.wellnessPrompts.filter(
+    (item) => item.enabled && !dismissedIds.includes(item.id),
+  );
 
-    const handleDismissPrompt = (id: string) => {
-        setDismissedIds((prev) => [...prev, id]);
-    };
+  const classNotesCount = data.notes.filter(
+    (note) => note.category === "class",
+  ).length;
+
+  const quickNotesCount = data.notes.filter(
+    (note) => note.category === "quick",
+  ).length;
 
     const showSchedule = savedPrefs.visibleWidgets.schedule;
     const showAssignments = savedPrefs.visibleWidgets.assignments;
@@ -749,7 +764,99 @@ export function DashboardOverview({
                         </aside>
                     )}
                 </div>
-            </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right Column: Note Summaries */}
+          <aside
+            aria-labelledby="notes-heading"
+            className="space-y-6 lg:col-span-4"
+          >
+            <section className="rounded-2xl border border-[#E8E2D5] bg-white p-5 shadow-sm sm:p-6">
+              <div className="mb-3 flex items-center justify-between">
+                <h2
+                  id="notes-heading"
+                  className="font-serif text-xl font-semibold text-[#2C2420]"
+                >
+                  Notes Summary
+                </h2>
+                <Link
+                  href="/dashboard/notes"
+                  className="text-sm font-medium text-[#A36B49] hover:underline"
+                >
+                  All notes
+                </Link>
+              </div>
+
+              <div className="mb-4 grid grid-cols-2 gap-3 text-center">
+                <div className="rounded-xl border border-[#E8E2D5] bg-[#F7F4EC] p-3">
+                  <p className="text-lg font-bold text-[#2C2420]">
+                    {classNotesCount}
+                  </p>
+                  <p className="text-xs text-[#6B5E55]">Lecture Notes</p>
+                </div>
+                <div className="rounded-xl border border-[#E8E2D5] bg-[#F7F4EC] p-3">
+                  <p className="text-lg font-bold text-[#2C2420]">
+                    {quickNotesCount}
+                  </p>
+                  <p className="text-xs text-[#6B5E55]">Study Notes</p>
+                </div>
+              </div>
+
+              {data.notes.length === 0 ? (
+                <EmptyState
+                  title="No notes yet"
+                  description="Capture class notes and independent ideas so they are ready when you review."
+                  actionLabel="Create Note"
+                  actionHref="/dashboard/notes"
+                />
+              ) : (
+                <ul className="space-y-3">
+                  {data.notes.slice(0, 5).map((note) => (
+                    <li
+                      key={note.id}
+                      className="rounded-xl border border-[#E8E2D5] bg-[#FDFBF7] p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#F7F4EC] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#6B5E55]">
+                          {note.category === "class"
+                            ? "Class note"
+                            : "Quick note"}
+                        </span>
+                        <time
+                          dateTime={note.updatedAt}
+                          className="text-[11px] text-[#6B5E55]"
+                        >
+                          {isMounted
+                            ? new Date(note.updatedAt).toLocaleDateString(
+                                undefined,
+                                {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                },
+                              )
+                            : "Loading date..."}
+                        </time>
+                      </div>
+                      <p className="mt-1.5 text-sm font-semibold text-[#2C2420]">
+                        {note.title}
+                      </p>
+                      {note.className && (
+                        <p className="mt-1 text-xs text-[#6B5E55]">
+                          {note.className}
+                        </p>
+                      )}
+                      <p className="mt-1 line-clamp-2 text-xs text-[#6B5E55]">
+                        {note.excerpt}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </aside>
         </div>
     );
 }
