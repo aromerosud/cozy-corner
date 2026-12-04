@@ -62,14 +62,11 @@ async function DashboardContent() {
         redirect("/login");
     }
 
-    const [assignmentRecords, preferences] = await Promise.all([
+    const [assignmentRecords, preferences, noteRecords] = await Promise.all([
         getAssignments(session.user.id),
         getOrCreatePreferences(session.user.id),
+        getNotes(session.user.id),
     ]);
-    const [assignmentRecords, noteRecords] = await Promise.all([
-    getAssignments(session.user.id),
-    getNotes(session.user.id),
-]);
 
     const assignments: AssignmentItem[] =
         assignmentRecords.map((assignment) => ({
@@ -84,18 +81,17 @@ async function DashboardContent() {
                 : "pending",
         }));
 
-
     const notes: NoteSummaryItem[] = noteRecords.map((note) => ({
-    id: note.id,
-    title: note.title,
-    excerpt:
-        note.content.length > 150
-            ? `${note.content.slice(0, 150)}...`
-            : note.content,
-    category: note.kind,
-    className: note.className,
-    updatedAt: note.updatedAt.toISOString(),
-}));
+        id: note.id,
+        title: note.title,
+        excerpt:
+            note.content.length > 150
+                ? `${note.content.slice(0, 150)}...`
+                : note.content,
+        category: note.kind,
+        className: note.className,
+        updatedAt: note.updatedAt.toISOString(),
+    }));
 
     const dashboardData: DashboardOverviewData = {
         ...sampleDashboardData,
