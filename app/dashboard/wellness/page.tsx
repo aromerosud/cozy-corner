@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BreakTimer from "@/features/wellness/components/BreakTimer";
 
 export const metadata: Metadata = {
-  title: "Wellness | Cozy Corner",
+  title: "Wellness",
   description: "Optional wellness tools for a calm study routine.",
 };
 
