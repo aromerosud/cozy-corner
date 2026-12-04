@@ -18,7 +18,7 @@ import type {
 } from "@/features/assignments/types/assignment";
 
 export const metadata: Metadata = {
-  title: "My Assignments | Cozy Corner",
+  title: "My Assignments",
   description:
     "Manage your coursework, deadlines, and assignment progress.",
 };
