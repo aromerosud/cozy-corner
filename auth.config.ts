@@ -8,7 +8,10 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
 
-      if (nextUrl.pathname.startsWith("/dashboard")) {
+      if (
+        nextUrl.pathname.startsWith("/dashboard") ||
+        nextUrl.pathname.startsWith("/calendar")
+      ) {
         return isLoggedIn;
       }
 
