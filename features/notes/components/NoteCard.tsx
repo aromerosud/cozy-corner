@@ -46,28 +46,21 @@ export function NoteCard({
     setError("");
 
     try {
-      const response = await fetch(
-        `/api/v1/notes/${note.id}`,
-        {
-          method: "DELETE",
-        },
-      );
+      const response = await fetch(`/api/v1/notes/${note.id}`, {
+        method: "DELETE",
+      });
 
       if (!response.ok) {
         const data = await response.json();
 
-        setError(
-          data.error || "Unable to delete the note.",
-        );
+        setError(data.error || "Unable to delete the note.");
 
         return;
       }
 
       onDelete(note.id);
     } catch {
-      setError(
-        "Unable to delete the note. Please try again.",
-      );
+      setError("Unable to delete the note. Please try again.");
     } finally {
       setIsDeleting(false);
     }
@@ -90,7 +83,7 @@ export function NoteCard({
 
           <p className="mt-1 text-sm text-muted">
             {isClassNote
-              ? note.className ?? "Class note"
+              ? (note.className ?? "Class note")
               : "Independent note"}
           </p>
         </div>
@@ -120,9 +113,7 @@ export function NoteCard({
             type="button"
             aria-expanded={isExpanded}
             aria-controls={`note-${note.id}-content`}
-            onClick={() =>
-              setIsExpanded((previous) => !previous)
-            }
+            onClick={() => setIsExpanded((previous) => !previous)}
             className="mt-2 min-h-11 text-sm font-medium text-brand-hover hover:underline focus-visible:outline-2 focus-visible:outline-brand"
           >
             {isExpanded ? "Show less" : "Read more"}
@@ -135,13 +126,10 @@ export function NoteCard({
         Last updated:{" "}
         <time dateTime={note.updatedAt}>
           {isMounted
-            ? new Date(note.updatedAt).toLocaleString(
-                undefined,
-                {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                },
-              )
+            ? new Date(note.updatedAt).toLocaleString(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })
             : "Loading date..."}
         </time>
       </p>
@@ -150,7 +138,7 @@ export function NoteCard({
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="mt-4 rounded-xl border border-red-800 bg-red-50 p-3 text-sm text-red-900"
         >
           {error}
         </p>
@@ -164,12 +152,12 @@ export function NoteCard({
 
       {/* Delete confirmation */}
       {confirmDelete ? (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
+        <div className="mt-4 rounded-xl border border-red-900 bg-red-50 p-4">
           <p className="text-sm font-semibold text-red-800">
             Delete this note?
           </p>
 
-          <p className="mt-1 text-sm text-red-700">
+          <p className="mt-1 text-sm text-red-900">
             This action cannot be undone.
           </p>
 
@@ -190,7 +178,7 @@ export function NoteCard({
               type="button"
               disabled={isDeleting || isFormOpen}
               onClick={handleDelete}
-              className="min-h-11 rounded-xl bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+              className="min-h-11 rounded-xl bg-red-900 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
             >
               {isDeleting ? "Deleting..." : "Delete Note"}
             </button>
@@ -214,7 +202,7 @@ export function NoteCard({
               setConfirmDelete(true);
               setError("");
             }}
-            className="min-h-11 rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50"
+            className="min-h-11 rounded-xl border border-red-900 px-4 py-2 text-sm font-medium text-red-900 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-700 disabled:opacity-50"
           >
             Delete
           </button>
