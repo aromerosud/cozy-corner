@@ -1,14 +1,10 @@
-import DashboardHeader from "@/components/layout/DashboardHeader";
+
+import DashboardLayout from "@/app/dashboard/layout";
 
 export default function CalendarLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>
-      <DashboardHeader />
-      <main className="flex-1">{children}</main>
-    </>
-  );
+  return <DashboardLayout>{children}</DashboardLayout>;
 }
