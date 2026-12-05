@@ -1,15 +1,18 @@
+// app/dashboard/page.tsx
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { getAssignments } from "@/features/assignments/services/assignment-service";
+import { getOrCreatePreferences } from "@/src/lib/preferences";
 import { getNotes } from "@/features/notes/services/note-service";
 import type {
     DashboardOverviewData,
     AssignmentItem,
     NoteSummaryItem,
 } from "@/types/dashboard";
+
 const sampleDashboardData: DashboardOverviewData = {
     studentName: "Jelina",
     programSummary: "WDD430 • Web Full-Stack Development",
@@ -45,10 +48,10 @@ const sampleDashboardData: DashboardOverviewData = {
 };
 
 export const metadata: Metadata = {
-  title: "Dashboard",
-  description: "View your classes, assignments, and academic progress in Cozy Corner.",
+    title: "Dashboard",
+    description:
+        "View your classes, assignments, and academic progress in Cozy Corner.",
 };
-
 
 export default function DashboardPage() {
     return (
@@ -65,10 +68,11 @@ async function DashboardContent() {
         redirect("/login");
     }
 
-    const [assignmentRecords, noteRecords] = await Promise.all([
-    getAssignments(session.user.id),
-    getNotes(session.user.id),
-]);
+    const [assignmentRecords, preferences, noteRecords] = await Promise.all([
+        getAssignments(session.user.id),
+        getOrCreatePreferences(session.user.id),
+        getNotes(session.user.id),
+    ]);
 
     const assignments: AssignmentItem[] =
         assignmentRecords.map((assignment) => ({
@@ -83,18 +87,17 @@ async function DashboardContent() {
                 : "pending",
         }));
 
-
     const notes: NoteSummaryItem[] = noteRecords.map((note) => ({
-    id: note.id,
-    title: note.title,
-    excerpt:
-        note.content.length > 150
-            ? `${note.content.slice(0, 150)}...`
-            : note.content,
-    category: note.kind,
-    className: note.className,
-    updatedAt: note.updatedAt.toISOString(),
-}));
+        id: note.id,
+        title: note.title,
+        excerpt:
+            note.content.length > 150
+                ? `${note.content.slice(0, 150)}...`
+                : note.content,
+        category: note.kind,
+        className: note.className,
+        updatedAt: note.updatedAt.toISOString(),
+    }));
 
     const dashboardData: DashboardOverviewData = {
         ...sampleDashboardData,
@@ -103,7 +106,13 @@ async function DashboardContent() {
         notes,
     };
 
-    return <DashboardOverview data={dashboardData} />;
+    return (
+        <DashboardOverview
+            key={session.user.id}
+            data={dashboardData}
+            initialPreferences={preferences}
+        />
+    );
 }
 
 function DashboardLoading() {
@@ -135,4 +144,3 @@ function DashboardLoading() {
         </main>
     );
 }
-

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { signIn, signOut } from "@/auth";
 import { AuthError } from "next-auth";
 
@@ -8,6 +9,7 @@ export async function authenticate(
   formData: FormData,
 ): Promise<string | undefined> {
   try {
+    revalidatePath("/dashboard", "layout");
     await signIn("credentials", {
       ...Object.fromEntries(formData),
       redirectTo: "/dashboard",
@@ -26,6 +28,7 @@ export async function authenticate(
 }
 
 export async function logout() {
+  revalidatePath("/dashboard", "layout");
   await signOut({
     redirectTo: "/login",
   });

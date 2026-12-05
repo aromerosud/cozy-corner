@@ -23,21 +23,36 @@ const STATUS_MESSAGES: Record<BreakTimerStatus, string> = {
 };
 
 const primaryButton =
-  "rounded-xl bg-[#A36B49] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#8F5B3A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A36B49]";
+  "rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const secondaryButton =
-  "rounded-xl border border-[#E8E2D5] bg-white px-5 py-2.5 text-sm font-medium text-[#2C2420] transition-colors hover:bg-[#F7F4EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A36B49]";
+  "rounded-xl border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export default function BreakTimer() {
-  const [state, dispatch] = useReducer(breakTimerReducer, undefined, () =>
-    createInitialState(),
+const activePresetButton =
+  "rounded-xl border border-brand bg-brand px-3 py-1.5 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+const inactivePresetButton =
+  "rounded-xl border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+interface BreakTimerProps {
+  initialMinutes?: number;
+}
+
+export default function BreakTimer({
+  initialMinutes = DEFAULT_BREAK_MINUTES,
+}: BreakTimerProps) {
+  const safeInitialMinutes = clampMinutes(initialMinutes);
+  const [state, dispatch] = useReducer(
+    breakTimerReducer,
+    safeInitialMinutes,
+    (mins) => createInitialState(mins),
   );
   // The custom field keeps its own text while the student is typing, so
   // clearing it or typing a partial number does not reset the length. The
   // value is validated and applied when it is a valid number, and corrected
   // when the student leaves the field.
   const [customInput, setCustomInput] = useState(() =>
-    String(DEFAULT_BREAK_MINUTES),
+    String(safeInitialMinutes),
   );
   const durationInputId = useId();
   const { status, durationMinutes, remainingMs } = state;
@@ -99,15 +114,15 @@ export default function BreakTimer() {
   return (
     <section
       aria-labelledby="break-timer-heading"
-      className="rounded-2xl border border-[#E8E2D5] bg-white p-6 shadow-sm"
+      className="rounded-2xl border border-border bg-surface p-6 shadow-sm transition-colors"
     >
       <h2
         id="break-timer-heading"
-        className="font-serif text-2xl font-semibold text-[#2C2420]"
+        className="font-serif text-2xl font-semibold text-foreground"
       >
         Break Timer
       </h2>
-      <p className="mt-1 text-sm text-[#6B5E55]">
+      <p className="mt-1 text-sm text-muted">
         An optional, gentle reminder to rest. It never affects your classes,
         assignments, or notes.
       </p>
@@ -116,44 +131,44 @@ export default function BreakTimer() {
         <p
           role="timer"
           aria-label="Time remaining in your break"
-          className="font-serif text-6xl font-semibold tabular-nums text-[#2C2420]"
+          className="font-serif text-6xl font-semibold tabular-nums text-foreground"
         >
           {formatRemaining(remainingMs)}
         </p>
 
         <div
           aria-hidden="true"
-          className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-[#F7F4EC]"
+          className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-surface-warm"
         >
           <div
-            className="h-full rounded-full bg-[#7B8B6F] transition-[width] duration-300"
+            className="h-full rounded-full bg-sage transition-[width] duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <p role="status" className="text-center text-sm text-[#6B5E55]">
+        <p role="status" className="text-center text-sm text-muted">
           {STATUS_MESSAGES[status]}
         </p>
       </div>
 
       <fieldset
         disabled={isActive}
-        className="mt-6 border-t border-[#E8E2D5] pt-5 disabled:opacity-60"
+        className="mt-6 border-t border-border pt-5 disabled:opacity-60"
       >
         <legend className="sr-only">Break length</legend>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-[#2C2420]">Length:</span>
+          <span className="text-sm font-medium text-foreground">Length:</span>
           {PRESET_MINUTES.map((minutes) => (
             <button
               key={minutes}
               type="button"
               aria-pressed={durationMinutes === minutes}
               onClick={() => handlePresetClick(minutes)}
-              className={`rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A36B49] ${
+              className={
                 durationMinutes === minutes
-                  ? "border-[#A36B49] bg-[#A36B49] text-white"
-                  : "border-[#E8E2D5] bg-white text-[#2C2420] hover:bg-[#F7F4EC]"
-              }`}
+                  ? activePresetButton
+                  : inactivePresetButton
+              }
             >
               {minutes} min
             </button>
@@ -161,7 +176,7 @@ export default function BreakTimer() {
 
           <label
             htmlFor={durationInputId}
-            className="ml-2 text-sm text-[#6B5E55]"
+            className="ml-2 text-sm text-muted"
           >
             Custom (minutes)
           </label>
@@ -174,7 +189,7 @@ export default function BreakTimer() {
             value={customInput}
             onChange={(event) => handleCustomChange(event.target.value)}
             onBlur={handleCustomBlur}
-            className="w-20 rounded-xl border border-[#E8E2D5] bg-white px-3 py-1.5 text-sm text-[#2C2420] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A36B49]"
+            className="w-20 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           />
         </div>
       </fieldset>
@@ -222,14 +237,14 @@ export default function BreakTimer() {
         {(status === "idle" ||
           status === "completed" ||
           status === "cancelled") && (
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "start", now: Date.now() })}
-            className={primaryButton}
-          >
-            {status === "idle" ? "Start break" : "Start another break"}
-          </button>
-        )}
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "start", now: Date.now() })}
+              className={primaryButton}
+            >
+              {status === "idle" ? "Start break" : "Start another break"}
+            </button>
+          )}
 
         {(status === "completed" || status === "cancelled") && (
           <button
