@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { getDb } from "@/src/db";
 import { classes } from "@/src/db/schema";
 import { updateClassSchema } from "@/src/lib/validations/classes";
+import { deleteClass } from "@/features/classes/services/class-service";
 
 type RouteContext = {
   params: Promise<{ classId: string }>;
@@ -157,56 +158,29 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
 export async function DELETE(request: Request, { params }: RouteContext) {
   try {
-    // 1. Check authentication
     const session = await auth();
 
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Validate the class ID
     const { classId } = await params;
 
     if (!z.uuid().safeParse(classId).success) {
       return NextResponse.json({ error: "Invalid class ID." }, { status: 400 });
     }
 
-    // 3. Delete only a class belonging to this user
-    const db = getDb();
+    const deleted = await deleteClass(session.user.id, classId);
 
-    const [deletedClass] = await db
-      .delete(classes)
-      .where(and(eq(classes.id, classId), eq(classes.userId, session.user.id)))
-      .returning();
-
-    // 4. Handle a missing or unauthorized class
-    if (!deletedClass) {
+    if (!deleted) {
       return NextResponse.json({ error: "Class not found." }, { status: 404 });
     }
 
-    // 5. Return success
     return NextResponse.json(
       { message: "Class deleted successfully." },
       { status: 200 },
     );
   } catch (error) {
-    const cause = error instanceof Error ? (error.cause ?? error) : error;
-
-    if (
-      typeof cause === "object" &&
-      cause !== null &&
-      "code" in cause &&
-      cause.code === "23503"
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Cannot delete this class while it has associated records, such as notes or assignments.",
-        },
-        { status: 409 },
-      );
-    }
-
     console.error("Failed to delete class:", error);
 
     return NextResponse.json(
