@@ -19,7 +19,7 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   const buttonClasses =
-    "mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#8F5B3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#704932] focus-visible:ring-offset-2";
+    "mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#704932] focus-visible:ring-offset-2";
 
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-warm)] px-4 py-7 text-center">
