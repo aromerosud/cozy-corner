@@ -96,41 +96,46 @@ Cozy Corner uses PostgreSQL (Neon) and Drizzle ORM:
 - `drizzle/`: Generated SQL migration files.
 - `drizzle.config.ts`: Drizzle Kit configuration.
 
-| Command | Description |
-| --- | --- |
-| `npm run db:generate` | Generates SQL migrations from Drizzle schemas. |
-| `npm run db:migrate` | Applies pending migrations to PostgreSQL. |
-| `npm run db:studio` | Opens Drizzle Studio to inspect database records. |
-| `npm run lint` | Runs ESLint across the codebase. |
-| `npm run format` | Formats files with Prettier. |
-| `npm run build` | Builds the production Next.js bundle and runs TypeScript checks. |
+| Command               | Description                                                      |
+| --------------------- | ---------------------------------------------------------------- |
+| `npm run db:generate` | Generates SQL migrations from Drizzle schemas.                   |
+| `npm run db:migrate`  | Applies pending migrations to PostgreSQL.                        |
+| `npm run db:studio`   | Opens Drizzle Studio to inspect database records.                |
+| `npm run lint`        | Runs ESLint across the codebase.                                 |
+| `npm run format`      | Formats files with Prettier.                                     |
+| `npm run build`       | Builds the production Next.js bundle and runs TypeScript checks. |
 
 ## API Route Documentation
 
 All student data endpoints under `/api/v1/` verify the authenticated session (`auth()`) and enforce record ownership (`userId`) on the server.
 
-| Method | Endpoint | Auth | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/v1/health` | Public | Health check endpoint returning `{ status: "ok" }`. |
-| `POST` | `/api/v1/auth/signup` | Public | Registers a new student account (`displayName`, `email`, `password`), hashes the password, and rejects duplicate emails (`409`). |
-| `GET`, `POST` | `/api/v1/auth/[...nextauth]` | Public | Auth.js v5 session, CSRF, credentials sign-in, and sign-out handlers. |
-| `GET`, `POST` | `/api/v1/classes` | Required | Lists the signed-in student's classes or creates a validated class schedule entry (`201`). |
-| `GET`, `PATCH`, `DELETE` | `/api/v1/classes/[classId]` | Required | Reads, updates, or deletes an owned class. Returns `409 Conflict` when linked records exist. |
-| `GET`, `POST` | `/api/v1/assignments` | Required | Lists the signed-in student's assignments or creates a new assignment with optional `classId` and `dueDate` (`201`). |
-| `GET`, `PATCH`, `DELETE` | `/api/v1/assignments/[assignmentId]` | Required | Reads, updates (including completion status), or deletes an owned assignment. |
-| `GET`, `POST` | `/api/v1/notes` | Required | Lists owned notes (supports `?kind=class\|quick` and `?classId=<uuid>`) or creates a class note / quick note (`201`). |
-| `GET`, `PATCH`, `DELETE` | `/api/v1/notes/[noteId]` | Required | Reads, updates, or deletes an owned note while enforcing class/quick note integrity rules. |
+| Method                   | Endpoint                             | Auth     | Description                                                                                                                      |
+| ------------------------ | ------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`                    | `/api/v1/health`                     | Public   | Health check endpoint returning `{ status: "ok" }`.                                                                              |
+| `POST`                   | `/api/v1/auth/signup`                | Public   | Registers a new student account (`displayName`, `email`, `password`), hashes the password, and rejects duplicate emails (`409`). |
+| `GET`, `POST`            | `/api/v1/auth/[...nextauth]`         | Public   | Auth.js v5 session, CSRF, credentials sign-in, and sign-out handlers.                                                            |
+| `GET`, `POST`            | `/api/v1/classes`                    | Required | Lists the signed-in student's classes or creates a validated class schedule entry (`201`).                                       |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/classes/[classId]`          | Required | Reads, updates, or deletes an owned class. Returns `409 Conflict` when linked records exist.                                     |
+| `GET`, `POST`            | `/api/v1/assignments`                | Required | Lists the signed-in student's assignments or creates a new assignment with optional `classId` and `dueDate` (`201`).             |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/assignments/[assignmentId]` | Required | Reads, updates (including completion status), or deletes an owned assignment.                                                    |
+| `GET`, `POST`            | `/api/v1/notes`                      | Required | Lists owned notes (supports `?kind=class\|quick` and `?classId=<uuid>`) or creates a class note / quick note (`201`).            |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/notes/[noteId]`             | Required | Reads, updates, or deletes an owned note while enforcing class/quick note integrity rules.                                       |
 
 ## Known Issues & Opportunities for Improvement
 
-- **In-Progress Pull Requests:** Dashboard theme & widget preferences customization (PR #32 / Issue #11) and the dedicated Calendar page with Day/Week/Month/Year views (PR #37 / Issue #35) are currently open for final review and merge.
-- **Navigation & Dashboard Integration (Issue #29, #30):** Some header links (`/academic`, `/calendar`) and the Today's Schedule widget on `/dashboard` still need final wiring to the live classes data and routes once open PRs merge.
-- **Linked-Notes Deletion Confirmation (Issue #7, #36):** Deleting a class that has linked class notes currently returns a safe `409 Conflict` guard; an explicit confirmation modal explaining the impact on linked notes is planned next.
-- **Optional Wellness Expansion (Issue #8, #9):** Database-backed study session streak tracking and configurable hydration reminder check-ins are scoped for Phase 2.
-- **Metadata & Build Polish:** `app/dashboard/notes/page.tsx` needs a page-specific `metadata` export to match the rest of the dashboard, and `partialPrefetching` can be set explicitly alongside `cacheComponents` in `next.config.ts` to clear the Next.js 16 build notice.
+- **Responsive Design & Accessibility Enhancements (Issue #12):** Further improvements to responsive layouts, accessibility, and keyboard navigation are planned to provide an even better user experience across devices and input methods.
+- **Optional Hydration Features (Issue #9):** Configurable hydration reminders and check-ins are planned as an additional wellness feature to encourage healthy study habits.
+- **Optional Study Session Tracking (Issue #8):** Database-backed study session tracking and streaks are planned as a future enhancement to help students monitor their study consistency.
+- **Branding & Metadata Polish:** Adding a custom favicon and Open Graph image is a planned improvement to strengthen the application's visual identity in browser tabs and link previews.
 
 ## Project Documentation
 
 - [Feature Specification](spec.md)
 - [Application Architecture](docs/architecture.md)
 - [Data Model](docs/data-model.md)
+
+## Product Demo
+
+**Live Application:** https://cozy-corner-ruby.vercel.app
+
+Cozy Corner provides a centralized workspace for students to manage their classes, assignments, and notes while supporting healthy study habits. Explore the dashboard, manage academic activities, and use the wellness break timer.
