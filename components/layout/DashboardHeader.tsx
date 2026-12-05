@@ -32,10 +32,10 @@ export default function DashboardHeader() {
           </Link>
 
           <Link
-            href="/academic"
+            href="/dashboard/classes"
             className="text-sm font-medium text-muted transition-colors hover:text-brand"
           >
-            Academic
+            Classes
           </Link>
 
           <Link
