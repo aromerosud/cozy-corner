@@ -1,6 +1,17 @@
-import { and, eq, exists } from "drizzle-orm";
+
+import { and, asc, eq, exists } from "drizzle-orm";
 import { getDb } from "@/src/db";
 import { assignments, classes, notes } from "@/src/db/schema";
+// Retrieve classes belonging to the authenticated student.
+export async function getClasses(userId: string) {
+  const db = getDb();
+
+  return db
+    .select()
+    .from(classes)
+    .where(eq(classes.userId, userId))
+    .orderBy(asc(classes.startTime), asc(classes.name));
+}
 
 export async function deleteClass(userId: string, classId: string) {
   const db = getDb();

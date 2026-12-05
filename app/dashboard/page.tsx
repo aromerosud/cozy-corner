@@ -12,21 +12,15 @@ import type {
     AssignmentItem,
     NoteSummaryItem,
 } from "@/types/dashboard";
+import { getClasses } from "@/features/classes/services/class-service";
+import { buildTodaySchedule } from "@/features/classes/utils/dashboard-schedule";
+
 
 const sampleDashboardData: DashboardOverviewData = {
     studentName: "Jelina",
     programSummary: "WDD430 • Web Full-Stack Development",
     streakDays: 4,
-    schedule: [
-        {
-            id: "sched-1",
-            title: "Full-Stack Architecture & Next.js",
-            courseCode: "WDD430",
-            timeLabel: "5:00 PM – 6:30 PM",
-            locationOrMode: "Online Lab",
-            isNext: true,
-        },
-    ],
+    schedule: [],
     assignments: [],
     notes: [],
     wellnessPrompts: [
@@ -68,10 +62,12 @@ async function DashboardContent() {
         redirect("/login");
     }
 
-    const [assignmentRecords, preferences, noteRecords] = await Promise.all([
+    const [assignmentRecords, preferences, noteRecords, classRecords] =
+    await Promise.all([
         getAssignments(session.user.id),
         getOrCreatePreferences(session.user.id),
         getNotes(session.user.id),
+        getClasses(session.user.id),
     ]);
 
     const assignments: AssignmentItem[] =
@@ -100,11 +96,15 @@ async function DashboardContent() {
     }));
 
     const dashboardData: DashboardOverviewData = {
-        ...sampleDashboardData,
-        studentName: session.user.name ?? "Student",
-        assignments,
-        notes,
-    };
+    ...sampleDashboardData,
+    studentName: session.user.name ?? "Student",
+    schedule: buildTodaySchedule(
+        classRecords,
+        preferences.timeZone,
+    ),
+    assignments,
+    notes,
+};
 
     return (
         <DashboardOverview
