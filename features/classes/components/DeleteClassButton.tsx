@@ -48,7 +48,7 @@ export default function DeleteClassButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2"
+        className="rounded-lg bg-red-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-900 focus-visible:ring-offset-2"
       >
         Delete Class
       </button>
@@ -85,7 +85,7 @@ export default function DeleteClassButton({
             </p>
 
             {error && (
-              <p role="alert" className="mt-3 text-sm text-red-700">
+              <p role="alert" className="mt-3 text-sm text-red-900">
                 {error}
               </p>
             )}
@@ -104,7 +104,7 @@ export default function DeleteClassButton({
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="rounded-lg bg-red-700 px-4 py-2 text-sm text-white disabled:opacity-50"
+                className="rounded-lg bg-red-900 px-4 py-2 text-sm text-white disabled:opacity-50"
               >
                 {isDeleting ? "Deleting..." : "Delete Class"}
               </button>
