@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { getDb } from "@/src/db";
-import { classes, notes } from "@/src/db/schema";
+import { notes } from "@/src/db/schema";
+import { getClasses } from "@/features/classes/services/class-service";
 import WeeklySchedule from "@/features/classes/components/WeeklySchedule";
 import ClassForm from "@/features/classes/components/ClassForm";
 import DeleteClassButton from "@/features/classes/components/DeleteClassButton";
@@ -18,10 +19,7 @@ async function ClassesContent() {
 
   const db = getDb();
 
-  const userClasses = await db
-    .select()
-    .from(classes)
-    .where(eq(classes.userId, session.user.id));
+  const userClasses = await getClasses(session.user.id);
 
   const classNotes = await db
     .select({ classId: notes.classId })

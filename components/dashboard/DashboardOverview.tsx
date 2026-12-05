@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -556,7 +556,7 @@ export function DashboardOverview({
                                             title="No classes scheduled today"
                                             description="Add your classes or study blocks so your next session is always easy to spot."
                                             actionLabel="Add Class"
-                                            actionHref="/academic"
+                                            actionHref="/dashboard/classes"
                                         />
                                     ) : (
                                         <ul className="space-y-3">
@@ -575,9 +575,11 @@ export function DashboardOverview({
                                                                     Up Next
                                                                 </span>
                                                             )}
-                                                            <span className="text-xs font-medium text-muted">
-                                                                {slot.courseCode}
-                                                            </span>
+                                                            {slot.courseCode && (
+                                                                <span className="text-xs font-medium text-muted">
+                                                                    {slot.courseCode}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                         <p className="mt-1 font-medium text-foreground">
                                                             {slot.title}
