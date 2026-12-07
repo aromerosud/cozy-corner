@@ -23,16 +23,16 @@ const STATUS_MESSAGES: Record<BreakTimerStatus, string> = {
 };
 
 const primaryButton =
-  "rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const secondaryButton =
-  "rounded-xl border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const activePresetButton =
-  "rounded-xl border border-brand bg-brand px-3 py-1.5 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-brand bg-brand px-3.5 py-2 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 const inactivePresetButton =
-  "rounded-xl border border-border bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 interface BreakTimerProps {
   initialMinutes?: number;
@@ -114,11 +114,11 @@ export default function BreakTimer({
   return (
     <section
       aria-labelledby="break-timer-heading"
-      className="rounded-2xl border border-border bg-surface p-6 shadow-sm transition-colors"
+      className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition-colors sm:p-6"
     >
       <h2
         id="break-timer-heading"
-        className="font-serif text-2xl font-semibold text-foreground"
+        className="font-serif text-xl font-semibold text-foreground sm:text-2xl"
       >
         Break Timer
       </h2>
@@ -131,7 +131,7 @@ export default function BreakTimer({
         <p
           role="timer"
           aria-label="Time remaining in your break"
-          className="font-serif text-6xl font-semibold tabular-nums text-foreground"
+          className="font-serif text-5xl font-semibold tabular-nums text-foreground sm:text-6xl"
         >
           {formatRemaining(remainingMs)}
         </p>
@@ -146,7 +146,11 @@ export default function BreakTimer({
           />
         </div>
 
-        <p role="status" className="text-center text-sm text-muted">
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-center text-sm text-muted"
+        >
           {STATUS_MESSAGES[status]}
         </p>
       </div>
@@ -156,7 +160,7 @@ export default function BreakTimer({
         className="mt-6 border-t border-border pt-5 disabled:opacity-60"
       >
         <legend className="sr-only">Break length</legend>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <span className="text-sm font-medium text-foreground">Length:</span>
           {PRESET_MINUTES.map((minutes) => (
             <button
@@ -174,23 +178,22 @@ export default function BreakTimer({
             </button>
           ))}
 
-          <label
-            htmlFor={durationInputId}
-            className="ml-2 text-sm text-muted"
-          >
-            Custom (minutes)
-          </label>
-          <input
-            id={durationInputId}
-            type="number"
-            inputMode="numeric"
-            min={MIN_BREAK_MINUTES}
-            max={MAX_BREAK_MINUTES}
-            value={customInput}
-            onChange={(event) => handleCustomChange(event.target.value)}
-            onBlur={handleCustomBlur}
-            className="w-20 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          />
+          <div className="flex items-center gap-2 sm:ml-2">
+            <label htmlFor={durationInputId} className="text-sm text-muted">
+              Custom (minutes)
+            </label>
+            <input
+              id={durationInputId}
+              type="number"
+              inputMode="numeric"
+              min={MIN_BREAK_MINUTES}
+              max={MAX_BREAK_MINUTES}
+              value={customInput}
+              onChange={(event) => handleCustomChange(event.target.value)}
+              onBlur={handleCustomBlur}
+              className="min-h-11 w-20 rounded-xl border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            />
+          </div>
         </div>
       </fieldset>
 
