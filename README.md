@@ -121,13 +121,6 @@ All student data endpoints under `/api/v1/` verify the authenticated session (`a
 | `GET`, `POST`            | `/api/v1/notes`                      | Required | Lists owned notes (supports `?kind=class\|quick` and `?classId=<uuid>`) or creates a class note / quick note (`201`).            |
 | `GET`, `PATCH`, `DELETE` | `/api/v1/notes/[noteId]`             | Required | Reads, updates, or deletes an owned note while enforcing class/quick note integrity rules.                                       |
 
-## Known Issues & Opportunities for Improvement
-
-- **Responsive Design & Accessibility Enhancements (Issue #12):** Further improvements to responsive layouts, accessibility, and keyboard navigation are planned to provide an even better user experience across devices and input methods.
-- **Optional Hydration Features (Issue #9):** Configurable hydration reminders and check-ins are planned as an additional wellness feature to encourage healthy study habits.
-- **Optional Study Session Tracking (Issue #8):** Database-backed study session tracking and streaks are planned as a future enhancement to help students monitor their study consistency.
-- **Branding & Metadata Polish:** Adding a custom favicon and Open Graph image is a planned improvement to strengthen the application's visual identity in browser tabs and link previews.
-
 ## Project Documentation
 
 - [Feature Specification](spec.md)
