@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import type { DashboardOverviewData } from "@/types/dashboard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatAssignmentDueDate } from "@/features/assignments/utils/assignment-dates";
 import BreakTimer from "@/features/wellness/components/BreakTimer";
+import HydrationCard from "@/features/wellness/components/HydrationCard";
 import {
     MAX_BREAK_MINUTES,
     MIN_BREAK_MINUTES,
@@ -210,6 +211,14 @@ export function DashboardOverview({
             setSavedPrefs(updated);
             syncDraftFromSaved(updated);
             dispatchCozyThemeChange(updated.theme);
+            window.dispatchEvent(
+                new CustomEvent("cozy:hydration-prefs-updated", {
+                    detail: {
+                        enabled: updated.hydrationEnabled,
+                        intervalMinutes: updated.hydrationInterval ?? 30,
+                    },
+                }),
+            );
             setPrefStatus("Dashboard preferences saved.");
             router.refresh();
         } catch {
@@ -525,7 +534,7 @@ export function DashboardOverview({
 
                 {/* Main 12-Column Grid */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    {/* Left Column: Schedule, Assignments & Break Timer */}
+                    {/* Left Column: Schedule, Assignments & Wellness Tools */}
                     {hasLeftColumn && (
                         <div
                             className={`space-y-6 ${showNotes ? "lg:col-span-8" : "lg:col-span-12"
@@ -564,8 +573,8 @@ export function DashboardOverview({
                                                 <li
                                                     key={slot.id}
                                                     className={`flex flex-col justify-between gap-2 rounded-xl border p-4 sm:flex-row sm:items-center ${slot.isNext
-                                                            ? "border-brand/50 bg-surface-warm"
-                                                            : "border-border bg-surface"
+                                                        ? "border-brand/50 bg-surface-warm"
+                                                        : "border-border bg-surface"
                                                         }`}
                                                 >
                                                     <div>
@@ -659,8 +668,8 @@ export function DashboardOverview({
                                                             <td className="px-4 py-3">
                                                                 <span
                                                                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${item.status === "completed"
-                                                                            ? "bg-sage/15 text-foreground"
-                                                                            : "bg-brand/15 text-brand-hover"
+                                                                        ? "bg-sage/15 text-foreground"
+                                                                        : "bg-brand/15 text-brand-hover"
                                                                         }`}
                                                                 >
                                                                     {item.status === "completed"
@@ -678,10 +687,17 @@ export function DashboardOverview({
                             )}
 
                             {showWellness && (
-                                <BreakTimer
-                                    key={savedPrefs.breakDuration}
-                                    initialMinutes={savedPrefs.breakDuration}
-                                />
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                    <HydrationCard
+                                        key={`${savedPrefs.hydrationEnabled}-${savedPrefs.hydrationInterval ?? "none"}`}
+                                        initialEnabled={savedPrefs.hydrationEnabled}
+                                        initialInterval={savedPrefs.hydrationInterval}
+                                    />
+                                    <BreakTimer
+                                        key={savedPrefs.breakDuration}
+                                        initialMinutes={savedPrefs.breakDuration}
+                                    />
+                                </div>
                             )}
                         </div>
                     )}
