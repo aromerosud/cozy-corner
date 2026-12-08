@@ -297,8 +297,8 @@ export function DashboardOverview({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
-                            <div className="rounded-xl border border-border bg-surface px-4 py-2 text-sm">
-                                <span className="text-muted">Streak: </span>
+                            <div className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 py-2 text-sm">
+                                <span className="text-muted">Streak:&nbsp;</span>
                                 <span className="font-semibold text-brand">
                                     {data.streakDays} {data.streakDays === 1 ? "day" : "days"}
                                 </span>
@@ -344,6 +344,7 @@ export function DashboardOverview({
 
                             {prefError && (
                                 <div
+                                    id="pref-form-error"
                                     role="alert"
                                     className="rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm text-red-800"
                                 >
@@ -354,6 +355,7 @@ export function DashboardOverview({
                             {prefStatus && (
                                 <div
                                     role="status"
+                                    aria-live="polite"
                                     className="rounded-xl border border-sage/40 bg-sage/15 px-4 py-2.5 text-sm text-foreground"
                                 >
                                     {prefStatus}
@@ -378,7 +380,7 @@ export function DashboardOverview({
                                             setDraftTheme(nextTheme);
                                             dispatchCozyThemeChange(nextTheme);
                                         }}
-                                        className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-brand"
+                                        className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     >
                                         {PREFERENCE_THEMES.map((themeOption) => (
                                             <option key={themeOption} value={themeOption}>
@@ -400,24 +402,27 @@ export function DashboardOverview({
                                         id="pref-break-duration"
                                         name="breakDuration"
                                         type="number"
+                                        inputMode="numeric"
                                         min={MIN_BREAK_MINUTES}
                                         max={MAX_BREAK_MINUTES}
                                         value={draftBreakDuration}
+                                        aria-invalid={Boolean(prefError)}
+                                        aria-describedby={prefError ? "pref-form-error" : undefined}
                                         onChange={(e) => setDraftBreakDuration(e.target.value)}
-                                        className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-brand"
+                                        className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     />
                                 </div>
 
                                 {/* Hydration Reminder Toggle & Interval */}
                                 <div className="space-y-3 rounded-xl border border-border bg-surface-warm p-4">
-                                    <label className="flex items-center gap-2.5 text-sm font-medium text-foreground">
+                                    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                                         <input
                                             type="checkbox"
                                             checked={draftHydrationEnabled}
                                             onChange={(e) =>
                                                 setDraftHydrationEnabled(e.target.checked)
                                             }
-                                            className="h-4 w-4 rounded border-border accent-brand"
+                                            className="h-4 w-4 rounded border-border accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                         />
                                         Enable Hydration Reminders
                                     </label>
@@ -433,20 +438,23 @@ export function DashboardOverview({
                                             id="pref-hydration-interval"
                                             name="hydrationInterval"
                                             type="number"
+                                            inputMode="numeric"
                                             min={5}
                                             max={360}
                                             value={draftHydrationInterval}
+                                            aria-invalid={Boolean(prefError)}
+                                            aria-describedby={prefError ? "pref-form-error" : undefined}
                                             onChange={(e) =>
                                                 setDraftHydrationInterval(e.target.value)
                                             }
-                                            className="mt-1 w-full rounded-xl border border-border bg-surface px-3 py-1.5 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-brand"
+                                            className="mt-1.5 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Widget Visibility */}
-                                <fieldset className="space-y-2 rounded-xl border border-border bg-surface-warm p-4">
-                                    <legend className="text-sm font-medium text-foreground">
+                                <fieldset className="space-y-1 rounded-xl border border-border bg-surface-warm p-4">
+                                    <legend className="px-1 text-sm font-medium text-foreground">
                                         Visible Dashboard Widgets
                                     </legend>
                                     {(
@@ -454,13 +462,13 @@ export function DashboardOverview({
                                     ).map((key) => (
                                         <label
                                             key={key}
-                                            className="flex items-center gap-2.5 text-sm text-foreground"
+                                            className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-foreground"
                                         >
                                             <input
                                                 type="checkbox"
                                                 checked={draftWidgets[key]}
                                                 onChange={() => handleWidgetToggle(key)}
-                                                className="h-4 w-4 rounded border-border accent-brand"
+                                                className="h-4 w-4 rounded border-border accent-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                             />
                                             {WIDGET_LABELS[key]}
                                         </label>
@@ -477,14 +485,14 @@ export function DashboardOverview({
                                         setPrefError(null);
                                         setPrefStatus(null);
                                     }}
-                                    className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-warm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                 >
                                     Reset to Saved
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isSavingPrefs}
-                                    className="rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                 >
                                     {isSavingPrefs ? "Saving..." : "Save Preferences"}
                                 </button>
@@ -495,6 +503,7 @@ export function DashboardOverview({
                     {sessionStatus && (
                         <p
                             role="status"
+                            aria-live="polite"
                             className="mt-4 rounded-xl border border-sage/30 bg-sage/10 px-4 py-2 text-sm text-foreground"
                         >
                             {sessionStatus}
@@ -510,10 +519,10 @@ export function DashboardOverview({
                             {activeWellness.map((prompt) => (
                                 <div
                                     key={prompt.id}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs text-foreground"
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs text-foreground"
                                 >
                                     <span
-                                        className="h-2 w-2 rounded-full bg-sage"
+                                        className="h-2 w-2 shrink-0 rounded-full bg-sage"
                                         aria-hidden="true"
                                     />
                                     <span className="font-medium">{prompt.label}:</span>
@@ -522,7 +531,7 @@ export function DashboardOverview({
                                         type="button"
                                         onClick={() => handleDismissPrompt(prompt.id)}
                                         aria-label={`Dismiss ${prompt.label}`}
-                                        className="ml-1 rounded px-1.5 py-0.5 text-muted hover:bg-surface-warm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                                        className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-warm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     >
                                         ×
                                     </button>
@@ -545,7 +554,7 @@ export function DashboardOverview({
                                     aria-labelledby="schedule-heading"
                                     className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
                                 >
-                                    <div className="mb-4 flex items-center justify-between">
+                                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                         <h2
                                             id="schedule-heading"
                                             className="font-serif text-xl font-semibold text-foreground"
@@ -554,7 +563,7 @@ export function DashboardOverview({
                                         </h2>
                                         <Link
                                             href="/calendar"
-                                            className="text-sm font-medium text-brand hover:underline"
+                                            className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                         >
                                             Full calendar
                                         </Link>
@@ -578,7 +587,7 @@ export function DashboardOverview({
                                                         }`}
                                                 >
                                                     <div>
-                                                        <div className="flex items-center gap-2">
+                                                        <div className="flex flex-wrap items-center gap-2">
                                                             {slot.isNext && (
                                                                 <span className="rounded-full bg-sage/15 px-2.5 py-0.5 text-xs font-medium text-foreground">
                                                                     Up Next
@@ -612,7 +621,7 @@ export function DashboardOverview({
                                     aria-labelledby="assignments-heading"
                                     className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6"
                                 >
-                                    <div className="mb-4 flex items-center justify-between">
+                                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                                         <h2
                                             id="assignments-heading"
                                             className="font-serif text-xl font-semibold text-foreground"
@@ -621,7 +630,7 @@ export function DashboardOverview({
                                         </h2>
                                         <Link
                                             href="/dashboard/assignments"
-                                            className="text-sm font-medium text-brand hover:underline"
+                                            className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                         >
                                             View all
                                         </Link>
@@ -639,10 +648,18 @@ export function DashboardOverview({
                                             <table className="w-full border-collapse text-left text-sm">
                                                 <thead className="bg-surface-warm text-xs uppercase text-muted">
                                                     <tr>
-                                                        <th className="px-4 py-3 font-medium">Assignment</th>
-                                                        <th className="px-4 py-3 font-medium">Course</th>
-                                                        <th className="px-4 py-3 font-medium">Due Date</th>
-                                                        <th className="px-4 py-3 font-medium">Status</th>
+                                                        <th scope="col" className="px-4 py-3 font-medium">
+                                                            Assignment
+                                                        </th>
+                                                        <th scope="col" className="px-4 py-3 font-medium">
+                                                            Course
+                                                        </th>
+                                                        <th scope="col" className="px-4 py-3 font-medium">
+                                                            Due Date
+                                                        </th>
+                                                        <th scope="col" className="px-4 py-3 font-medium">
+                                                            Status
+                                                        </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="divide-y divide-border">
@@ -710,7 +727,7 @@ export function DashboardOverview({
                                 }`}
                         >
                             <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-                                <div className="mb-3 flex items-center justify-between">
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                                     <h2
                                         id="notes-heading"
                                         className="font-serif text-xl font-semibold text-foreground"
@@ -719,7 +736,7 @@ export function DashboardOverview({
                                     </h2>
                                     <Link
                                         href="/dashboard/notes"
-                                        className="text-sm font-medium text-brand hover:underline"
+                                        className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     >
                                         All notes
                                     </Link>
@@ -754,15 +771,15 @@ export function DashboardOverview({
                                                 key={note.id}
                                                 className="rounded-xl border border-border bg-background p-3.5"
                                             >
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="rounded-full bg-surface-warm px-2.5 py-0.5 text-[11px] font-medium text-muted">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="rounded-full bg-surface-warm px-2.5 py-0.5 text-xs font-medium text-muted">
                                                         {note.category === "class"
                                                             ? "Class note"
                                                             : "Quick note"}
                                                     </span>
                                                     <time
                                                         dateTime={note.updatedAt}
-                                                        className="text-[11px] text-muted"
+                                                        className="text-xs text-muted"
                                                     >
                                                         {isMounted
                                                             ? new Date(note.updatedAt).toLocaleDateString(
